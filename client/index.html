@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Код — игра</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="title">Код</div>
+        <div class="hand">игра на сообразительность</div>
+      </div>
+      <div class="group">
+        <span class="badge" id="badgeMode"><span class="dot"></span><span>Режим: —</span></span>
+        <span class="badge" id="badgeLen"><span class="dot"></span><span>Длина: —</span></span>
+      </div>
+    </header>
+
+    <!-- HOME -->
+    <div class="paper" id="screen-home">
+      <div class="section">
+        <div class="card">
+          <h3>Сегодня</h3>
+          <div class="grid">
+            <div class="entry"><span>Рейтинговые матчи</span><span class="badge" id="stat-rated">0 / 10</span></div>
+            <div class="entry"><span>Энергия (обычный)</span><span class="badge" id="stat-energy">5 / 5 ⚡</span></div>
+            <div class="entry"><span>Лидерборд</span><button class="btn ghost sm" id="btn-lb" type="button">Открыть</button></div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="card">
+          <h3>Длина слова</h3>
+          <div class="group" id="home-len">
+            <div class="chip active" data-len="4" role="button" tabindex="0">4 буквы</div>
+            <div class="chip" data-len="5" role="button" tabindex="0">5 букв</div>
+            <div class="chip" data-len="6" role="button" tabindex="0">6 букв</div>
+            <div class="chip" data-len="mix" role="button" tabindex="0">Случайная длина</div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="grid">
+          <button class="btn" id="btn-home-rated" type="button">Рейтинговый матч</button>
+          <button class="btn secondary" id="btn-home-casual" type="button">Обычный матч</button>
+          <button class="btn ghost" id="btn-home-friend" type="button">Игра с другом</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETUP -->
+    <div class="paper" id="screen-setup" style="display:none">
+      <div class="toolbar">
+        <div class="badge" id="who-first">Первый ход: случайно</div>
+        <div class="group" style="margin-left:auto">
+          <div class="mini blue"><div class="lbl">угадано</div><div class="num">X</div></div>
+          <div class="mini green"><div class="lbl">на месте</div><div class="num">Y</div></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="row">
+          <div class="col card">
+            <h3>Этап подготовки</h3>
+            <p class="muted">Выберите секретное слово из предложенных или введите своё. Существительное, именительный падеж.</p>
+            <div class="prep-words" id="prep-suggestions"></div>
+            <div style="height:10px"></div>
+            <div class="row">
+              <div class="col"><input type="text" id="secret-input" placeholder="ваше слово…" maxlength="6" inputmode="text" pattern="[А-Яа-яЁё]{4,6}"></div>
+              <div class="col" style="display:flex; gap:8px"><button class="btn" id="btn-lock" type="button">Готов</button><button class="btn ghost" id="btn-regen" type="button">Ещё варианты</button></div>
+            </div>
+            <div style="height:8px"></div>
+            <div class="muted">Хэш секрета: <span class="hash" id="secret-hash">—</span></div>
+          </div>
+          <div class="col card">
+            <h3>Параметры</h3>
+            <div class="list">
+              <div class="entry"><span>Таймер на ход</span><span class="badge">60 сек</span></div>
+              <div class="entry"><span>Два тайм-аута подряд</span><span class="badge">поражение</span></div>
+              <div class="entry"><span>Равняющий ход</span><span class="badge">включён</span></div>
+            </div>
+            <div style="height:10px"></div>
+            <div class="grid"><button class="btn secondary" id="btn-start" type="button" disabled>Начать матч</button><button class="btn ghost" id="btn-coin" type="button">Кто ходит первым</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME -->
+    <div class="paper" id="screen-game" style="display:none">
+      <div class="toolbar">
+        <div class="timer"><span class="clock"></span><span id="turn-label">Ход игрока</span></div>
+        <div class="timeline"><div id="timeline-fill"></div></div>
+        <div class="group" style="margin-left:auto">
+          <div class="mini blue"><div class="lbl">угадано</div><div class="num">X</div></div>
+          <div class="mini green"><div class="lbl">на месте</div><div class="num">Y</div></div>
+        </div>
+        <button class="btn ghost sm" id="btn-notes" type="button">Заметки</button>
+        <button class="btn danger sm" id="btn-resign" type="button">Сдаться</button>
+      </div>
+      <div class="section">
+        <div class="row">
+          <div class="col card">
+            <h3>Мои догадки</h3>
+            <div class="list" id="my-list"></div>
+          </div>
+          <div class="col card">
+            <h3>Ходы соперника</h3>
+            <div class="list" id="op-list"></div>
+          </div>
+        </div>
+        <div class="notes" id="notes">
+          <div class="card">
+            <h3>Заметки</h3>
+            <textarea id="notes-area" style="width:100%; min-height:120px; padding:12px; border-radius:12px; border:1px solid #e5e7eb; outline:none"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="bottombar">
+        <input type="text" id="guess-input" placeholder="введите слово…" maxlength="6" inputmode="text" style="flex:1 1 auto">
+        <button class="btn" id="btn-guess" type="button">Отправить</button>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="paper" id="screen-result" style="display:none">
+      <div class="section">
+        <div class="card">
+          <h3>Итоги</h3>
+          <p id="result-text" style="font-size:18px; font-weight:800; margin-top:6px"></p>
+          <div class="list">
+            <div class="entry"><span>Твой секрет</span><span class="badge" id="reveal-me">—</span></div>
+            <div class="entry"><span>Секрет соперника</span><span class="badge" id="reveal-op">—</span></div>
+            <div class="entry"><span>Хэш твоего секрета</span><span class="hash" id="reveal-hash">—</span></div>
+          </div>
+          <div style="height:10px"></div>
+          <div class="grid"><button class="btn success" id="btn-rematch" type="button">Реванш</button><button class="btn ghost" id="btn-exit" type="button">Выйти в меню</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
